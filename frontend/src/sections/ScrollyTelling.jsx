@@ -42,8 +42,10 @@ export default function ScrollyTelling() {
           const { desktop, reduced } = ctx.conditions;
 
           if (reduced) {
+            gsap.set(wrapRef.current, { height: "100vh" });
             gsap.set(".screen-off", { opacity: 0 });
-            gsap.set(".panel", { opacity: 0, display: "none" });
+            gsap.set(".panel:not(.panel-hero)", { display: "none" });
+            gsap.set(".float-sym, .scroll-hint", { display: "none" });
             return;
           }
 
@@ -69,8 +71,6 @@ export default function ScrollyTelling() {
               start: "top top",
               end: "bottom bottom",
               scrub: 1,
-              pin: stageRef.current,
-              anticipatePin: 1,
             },
           });
 
@@ -160,7 +160,7 @@ export default function ScrollyTelling() {
 
   return (
     <div ref={wrapRef} className="relative" style={{ height: "620vh" }} data-testid="scrolly-wrapper">
-      <section ref={stageRef} className="h-screen w-full overflow-hidden relative bg-[#f8fafc]" style={{ perspective: "1400px" }}>
+      <section ref={stageRef} className="sticky top-0 h-screen w-full overflow-hidden bg-[#f8fafc]" style={{ perspective: "1400px" }}>
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_30%,rgba(43,63,135,0.08),transparent_60%)]" />
         <div className="bg-dark absolute inset-0 bg-[#0f172a] opacity-0">
           <div className="noise-overlay" />

@@ -1,0 +1,28 @@
+{
+  "summary": "Bug fix verified: 'White screen while scrolling' is RESOLVED. CSS position:sticky on the stage section (with body/html overflow-x:clip) keeps the phone+panels visible throughout the entire 620vh scrolly-wrapper on both 1920x800 and 1033x768 viewports. Panel progression works as designed: hero @0%, balance count-up ~Rp 98.4M @25% and Rp 100.000.000 @50% (deposito panel with tenor=12 bulan, +Rp 3.000.000), mutasi @75%, phone/panel fade out approaching CTA. CTA section + footer appear right after wrapper ends. Reduced-motion fallback shrinks wrapper to 100vh (800px) with hero panel + bright phone visible and CTA immediately following - no blank region. Waitlist regression passes (success toast shown).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "ScrollyTelling segment E (~90-99%)", "issues": ["Between fraction 0.90 and 1.00 of the wrapper, phone-holder fades to opacity 0 and all panels are 0, leaving the light background (#f8fafc) visible for ~490px of wrapper before CTA. Not a blank/white bug (stage is still in viewport by design as transition to CTA), but the empty band feels long. Consider shortening segment E or advancing the CTA reveal to reduce perceived emptiness."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_waitlist.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "ScrollyTelling.jsx: chartPath.getTotalLength() is called unconditionally on desktop/mobile branch — safe today but will throw if the .chart-path SVG element is ever removed. Add a null guard.",
+    "ScrollyTelling.jsx: fixed 620vh wrapper height means the scrolly consumes ~4960px of scroll on a 800px viewport. On very tall viewports (e.g. 1440) this becomes 8928px — long. Consider making wrapper height responsive to viewport height (e.g. via ScrollTrigger end: '+=N%' or matchMedia branches).",
+    "index.css: overflow-x: clip on both html and body was necessary for position:sticky to work. Good — but note 'clip' has slightly less browser support than 'hidden' (Safari <16 lacks it). Acceptable for modern targets.",
+    "ScrollyTelling.jsx line 47: gsap.set('.panel:not(.panel-hero)', { display: 'none' }) in reduced branch fully hides feature panels — screen-reader users on reduced-motion never see FITUR 01/02/03 content. Consider showing static stacked panels instead of hiding them.",
+    "ScrollyTelling.jsx: no ScrollTrigger.refresh() on font/image load; if fonts arrive late the sticky region and label positions may be slightly off on first paint."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped per instructions)", "frontend": "100%"},
+  "test_credentials": "None (public landing page)",
+  "seed_data_creation": "1 waitlist email inserted during regression test (testagent_<ts>@example.com)",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Wrapper is 620vh with CSS position:sticky h-screen stage. At 1920x800, wrapper_offsetHeight=4960px; at 1033x768, wrapper=4762px. To assert a specific segment, scroll to wrapper.offsetTop + wrapper.offsetHeight*frac and wait ~2200ms for GSAP scrub=1 interpolation. Panel opacities: hero=1 @frac=0, balance=1 @0.25, depo=1 @0.5, muta=1 @0.75, all=0 approaching 1.0 (segment E fade to CTA). Reduced-motion collapses wrapper to 100vh — stage_height==window height, cta_offsetTop == stage_height (no gap).",
+  "rca_of_the_issue": "Original bug: user saw white screen while scrolling. RCA: previous implementation used gsap.registerPlugin(ScrollTrigger).pin=true, which relies on GSAP creating a pin-spacer wrapper. If the timeline/plugin failed to initialise (or if the reduced-motion branch executed while the 620vh wrapper stayed tall AND hid all panels+phone), the sticky content vanished but the wrapper still occupied 620vh — producing a huge white void. Fix: (1) removed pin from ScrollTrigger config and applied CSS `position: sticky; top: 0; h-screen` on the stage section — sticky is a pure browser-native mechanism and cannot fail even if GSAP is disabled or errors; (2) reduced-motion branch now sets wrapper height to 100vh so no oversized empty region can exist; (3) changed body/html overflow-x from 'hidden' to 'clip' because overflow:hidden on an ancestor breaks position:sticky. Verified: 0 blank frames across 7 fractions × 2 viewports + instant-jump test."
+}
