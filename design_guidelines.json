@@ -1,0 +1,153 @@
+{
+  "theme": "Light/Dark Hybrid. Primary background is light/white with deep corporate blue sections for high contrast, utilizing dark mode aesthetics for the 'High-Yield Deposits' section to symbolize depth and vault security.",
+  "typography": {
+    "headings": {
+      "family": "Cabinet Grotesk, sans-serif",
+      "weight": "font-black to font-bold",
+      "tracking": "tracking-tighter",
+      "usage": "Use Cabinet Grotesk for the massive, dynamic scrollytelling hero texts and section headers. Gives a highly modern, premium fintech feel."
+    },
+    "body": {
+      "family": "Satoshi, sans-serif",
+      "weight": "font-normal to font-medium",
+      "leading": "leading-relaxed",
+      "usage": "Clean, highly readable body font for app features and transaction card texts."
+    },
+    "mono": {
+      "family": "JetBrains Mono, monospace",
+      "usage": "Use for numbers, balances, and transaction amounts. Crucial for financial alignment."
+    },
+    "scale": {
+      "h1": "text-5xl md:text-6xl lg:text-7xl tracking-tighter leading-none font-black",
+      "h2": "text-3xl md:text-4xl tracking-tight font-bold",
+      "h3": "text-xl md:text-2xl font-semibold",
+      "body": "text-base leading-relaxed text-slate-600",
+      "numbers": "font-mono text-4xl md:text-5xl font-bold tracking-tight"
+    }
+  },
+  "colors": {
+    "primary": {
+      "blue": "#2B3F87",
+      "blue_light": "#3b52a3",
+      "blue_dark": "#1d2b5c"
+    },
+    "accent": {
+      "mint": "#00E676",
+      "mint_glow": "rgba(0, 230, 118, 0.4)",
+      "gold": "#FFD700"
+    },
+    "background": {
+      "base": "#FFFFFF",
+      "surface": "#F8FAFC",
+      "glass": "rgba(255, 255, 255, 0.7)",
+      "dark_vault": "#0F172A"
+    },
+    "text": {
+      "main": "#0F172A",
+      "muted": "#64748B",
+      "inverse": "#FFFFFF",
+      "accent": "#00E676"
+    }
+  },
+  "visual_enhancers": {
+    "glassmorphism": "backdrop-blur-xl bg-white/70 border border-white/20 shadow-[0_8px_32px_rgba(43,63,135,0.08)]",
+    "dark_glass": "backdrop-blur-xl bg-slate-900/60 border border-white/10 shadow-xl",
+    "shadows": {
+      "glow": "drop-shadow-[0_0_15px_rgba(0,230,118,0.5)]",
+      "card": "shadow-[0_10px_40px_-10px_rgba(43,63,135,0.1)]"
+    },
+    "textures": "Subtle noise overlay (opacity-5) over deep blue sections to avoid flat digital look.",
+    "shapes": "Clean rounded cards (rounded-2xl to rounded-3xl) reflecting the Simbo brand identity."
+  },
+  "component_name": {
+    "Button": "Pill-shaped, energetic hover state. Primary: deep blue background, mint green text/icon on hover. Hover physics via Framer Motion (scale 1.05).",
+    "TransactionCard": "Glassy row component, left-aligned icon, right-aligned mono amount. Colored tag pills (Food, Investment, Travel).",
+    "PhoneMockup": "Central 3D/CSS mockup container. CSS-based frame (rounded-[3rem] border-8 border-slate-900 shadow-2xl overflow-hidden) rendering actual HTML/React content inside.",
+    "EmailForm": "Glassmorphic input field with integrated submit button. Input focus state adds a mint glow ring."
+  },
+  "grids": {
+    "scrollytelling": "A 2-column CSS Grid or Flex layout where the Phone is strictly position: sticky (top-1/2 -translate-y-1/2) while text sections scroll past. grid-cols-1 lg:grid-cols-2 gap-12 or gap-24.",
+    "features": "Bento box style for smaller feature callouts if needed, but primary layout is linear scrollytelling."
+  },
+  "layouts": {
+    "hero": "100vh height. Text left, Phone center/right. Floating elements absolute positioned. 'Simbo: Your Wealth, Simplified.'",
+    "section_balance": "100vh. Phone rotates/moves left. Text right. 3D glowing pie chart/growth graph absolute positioned sprouting from phone.",
+    "section_deposito": "100vh. Background transitions to Dark Vault (#0F172A). Phone center-right. Seed-to-golden-tree graphic. Slider auto-moves 1 to 12 months.",
+    "section_mutasi": "100vh. Phone top-down view (scale down slightly). Transaction cards stream upward like flowing river.",
+    "cta_footer": "py-32 bg-[#2B3F87] text-white text-center. Large heading, floating app icon with radar ping animation, app store buttons, OJK/LPS trust badges."
+  },
+  "motion": {
+    "libraries": [
+      "gsap",
+      "@gsap/react",
+      "framer-motion"
+    ],
+    "scroll_strategy": "Use GSAP ScrollTrigger to pin a central container holding the Phone Mockup. As the user scrolls through the 4 sections, animate the phone's x, y, rotation, and scale using scrub: true.",
+    "micro_interactions": "Framer Motion for hovering on buttons (scale: 1.05, tap: 0.95). Hovering on transaction cards slightly lifts them (-translate-y-1).",
+    "specific_animations": {
+      "count_up": "GSAP to animate numeric innerHTML for Saldo Rekening from 0 to 100.000.000.",
+      "slider_auto": "GSAP tween moving slider from 1 to 12 months with corresponding balance increase.",
+      "radar_pulse": "Tailwind animate-ping or Framer Motion repeating radial scale out on the CTA app icon."
+    }
+  },
+  "accessibility": {
+    "contrast": "Ensure white text on #2B3F87 meets WCAG AA. Mint green on white might fail; use dark green for text, mint for backgrounds/glows.",
+    "motion": "Respect prefers-reduced-motion: kill GSAP scroll scrubbing and just show static stacked sections if true.",
+    "test_ids": "Apply data-testid to all interactive elements, e.g., data-testid='cta-download-btn', data-testid='email-waitlist-input'."
+  },
+  "media": {
+    "icons": "lucide-react for UI icons (wallet, history, vault, dove).",
+    "brand": "Simbo dove bird logo (use a white generic dove icon if SVG not provided). PT BPR Bangunarta text."
+  },
+  "3d_libraries": {
+    "usage": "Use pure CSS 3D transforms (rotateX, rotateY, perspective) on the phone mockup container via GSAP instead of heavy WebGL/R3F, ensuring 60fps scrolling performance on mobile. For floating charts, use framed SVG animations."
+  },
+  "image_urls": {
+    "hero_phone_mockup": {
+      "url": "https://images.pexels.com/photos/12882853/pexels-photo-12882853.png",
+      "category": "hero",
+      "description": "Floating sleek smartphone mockup. Used as a structural reference or backdrop if CSS Phone Mockup is not fully achievable, but strongly prefer CSS-built mockup."
+    },
+    "floating_coins": {
+      "url": "https://images.pexels.com/photos/210600/pexels-photo-210600.jpeg",
+      "category": "decor",
+      "description": "Gold coins falling/floating. Use as absolute positioned parallax elements in the Hero and Deposito sections."
+    },
+    "seedling_growth": {
+      "url": "https://images.pexels.com/photos/1002703/pexels-photo-1002703.jpeg",
+      "category": "deposito_section",
+      "description": "Seedling growing from soil. Use inside a glassmorphic card to symbolize wealth growth alongside the slider."
+    },
+    "jakarta_skyline": {
+      "url": "https://images.pexels.com/photos/32327756/pexels-photo-32327756.jpeg",
+      "category": "background",
+      "description": "Jakarta urban skyline. Use at low opacity (10%) or with heavy blur and blend modes as a background layer for the CTA/Trust section."
+    }
+  },
+  "component_path": {
+    "instructions": "Place generic ui components in /app/frontend/src/components/ui/ (or corresponding path). Build custom ScrollyTelling components in the features or sections folder."
+  },
+  "instructions_to_main_agent": {
+    "1": "Install dependencies: `yarn add gsap framer-motion lucide-react clsx tailwind-merge`.",
+    "2": "Create a robust ScrollyTelling layout. Pin a `.phone-container` inside a tall wrapper (e.g., 400vh) using GSAP ScrollTrigger `pin: true`.",
+    "3": "For the Phone mockup, DO NOT just use an image. Create a CSS frame (rounded-[3rem] border-[12px] border-slate-900 shadow-2xl relative overflow-hidden bg-white w-[300px] h-[620px]). Inside it, render actual React components for the Simbo app dashboard that change based on scroll progress.",
+    "4": "App Content to render inside phone: Header with 'Saldo Rekening Rp 100.000.000', large Mono balance text. Services grid (Simabrur, Simapan, Simantap, Siloka, Deposito, Mutasi).",
+    "5": "Implement the 'High-Yield Deposits' section. Transition the page background to a dark, warmer tone (#0F172A). The phone should show a vault/seed UI. Add a GSAP-controlled slider that automatically scrubs from 1 to 12 months as the user scrolls, updating a projected returns number.",
+    "6": "Implement 'Smart Transaction History' (Mutasi). Stream multiple transaction cards vertically outside the phone. Use Framer Motion for the colored tags ('Food', 'Investment', 'Travel').",
+    "7": "Footer must include OJK (Otoritas Jasa Keuangan) and LPS (Lembaga Penjamin Simpanan) text/badges. Use text in solid rectangular borders to simulate official badges. Include Email capture form.",
+    "8": "Use `JetBrains Mono` or default tailwind `font-mono` for all financial numbers.",
+    "9": "Adhere strictly to the color scheme: Deep Corporate Blue (#2B3F87) and Mint Accent (#00E676).",
+    "10": "Language: Bahasa Indonesia."
+  },
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "You tend to converge toward generic outputs. Avoid this by layering elements, using generous padding (p-12 to p-24), and overlapping glassmorphic cards.",
+    "Do not center-align body text or standard layouts. Left-align text for readability, especially in app features.",
+    "Use layered shadows (ambient + direct) and concentric radii for nested elements.",
+    "Never use pure transparent backgrounds for text-bearing overlays. Always use backdrop-blur and a semi-transparent base.",
+    "Do not apply `transition: all`. Use specific transitions like `transition-transform transition-colors`.",
+    "Ensure hover states use a lighter or complementary hue for buttons, not just a generic opacity drop.",
+    "All interactive elements MUST include a `data-testid` attribute.",
+    "Ensure the design remains fully responsive. On mobile, stack the scrollytelling or adapt the GSAP pinning to prevent layout breakage.",
+    "Main agent relies on image URLs provided. Do not use placeholder text if images are available."
+  ]
+}
