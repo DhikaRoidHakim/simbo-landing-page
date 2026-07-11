@@ -147,10 +147,10 @@ export default function ScrollyTelling() {
           tl.to(".muta-tag", { opacity: 1, scale: 1, x: (i, el) => el.dataset.tx, y: (i, el) => el.dataset.ty, stagger: 2, duration: 8, ease: "power2.inOut" }, "D+=10");
 
           // ============ SEGMEN E: menuju CTA ============
-          tl.addLabel("E", 90);
-          tl.to(".panel-muta", { opacity: 0, duration: 5 }, "E");
-          tl.to(".muta-col", { opacity: 0, duration: 4 }, "E");
-          tl.to(".phone-holder", { scale: 0.5, opacity: 0, y: "-6vh", rotateX: 0, duration: 8 }, "E");
+          tl.addLabel("E", 94);
+          tl.to(".panel-muta", { opacity: 0, duration: 3 }, "E");
+          tl.to(".muta-col", { opacity: 0, duration: 3 }, "E");
+          tl.to(".phone-holder", { scale: 0.5, opacity: 0, y: "-6vh", rotateX: 0, duration: 6 }, "E");
           tl.to({}, { duration: 2 });
         }
       );
