@@ -1,0 +1,26 @@
+{
+  "summary": "Iteration 4 verifies the fix that REMOVED the crippling reduced-motion branch in ScrollyTelling.jsx and replaced the scroll-event driver with a gsap.ticker rAF loop. PRIMARY user bug (Windows/Chrome 'scrolling does nothing' due to prefers-reduced-motion: reduce) is RESOLVED. With reduced-motion EMULATED at 1920x800 the wrapper stays at 4960px (620vh, NOT collapsed to 100vh) and all 5 stages progress on scroll: hero visible at F=0 -> screen lit at F=0.12 -> panel_balance opacity=1 & balance='Rp 100.000.000' at F=0.33 -> panel_depo=1, bg_dark=1, depo_month='12' at F=0.60 -> panel_muta=1 at F=0.85. Identical results in normal mode at 1920x800 and mobile 390x844 (wrapper 5232px). Zero console errors, zero pageerrors across all three passes. Waitlist regression PASS: toast 'Berhasil! Anda terdaftar di waitlist Simbo.' shown after form submit.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_waitlist.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "ScrollyTelling.jsx tick() runs on gsap.ticker every frame (~60fps) and calls getBoundingClientRect + tl.progress on the timeline. This is fine for a single instance but the ticker callback is never removed if the try/catch fallback branch is hit (cleanup is only assigned in the happy path). If the try block throws before line 161, tick is never registered so no leak — safe as written, but worth an explicit comment for future maintainers.",
+    "ScrollyTelling.jsx line 148 selects lerp=1 or 0.14 based on prefers-reduced-motion. Users who prefer reduced motion still get the full animation (only smoothing is disabled). This is the intended behavior per the spec but is a subtle a11y trade-off — the entire scroll experience is still animation-heavy for those users. Consider adding a manual 'reduce animations' UI toggle for users who genuinely want a static page.",
+    "ScrollyTelling.jsx: wrapper height is a fixed 620vh across all viewports. At 1920x800 that is 4960px (~6 screens of scroll). On mobile 844vh viewports it becomes 5232px. Long scroll on tall viewports remains a UX concern but is unchanged from previous iterations.",
+    "ScrollyTelling.jsx line 162 try/catch fallback now DOES log via console.error(e) — good, previous review comment addressed.",
+    "ScrollyTelling.jsx: gsap.ticker.add continues firing tick() for the lifetime of the app; if this component ever unmounts (SPA route change), the returned cleanup from mm.add callback should be invoked by useGSAP+matchMedia — verified via code inspection, no explicit issue detected at runtime."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped per instructions)", "frontend": "100%"},
+  "test_credentials": "None (public landing page)",
+  "seed_data_creation": "1 waitlist email inserted during regression: testagent_iter4_<timestamp>@example.com",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Fix in iteration 4: (1) reduced-motion no longer collapses wrapper or hides panels — matchMedia now only branches desktop/mobile; reduced flag only selects lerp=1 vs 0.14. (2) Scroll driver replaced from document scroll listener to gsap.ticker.add(tick) rAF loop reading wrapper.getBoundingClientRect() every frame. Verified opacity map (all 3 modes: reduce-1920x800, normal-1920x800, mobile-390x844): F=0 hero=1 screen_off=1; F=0.12 screen_off=0 (phone lit); F=0.33 panel_balance=1, balance='Rp 100.000.000'; F=0.60 panel_depo=1, bg_dark=1, depo_month='12'; F=0.85 panel_muta=1. Wait ~1500ms after each scrollTo before asserting. Wrapper height must be > 4500px in ALL modes (never collapse). Waitlist toast exact text: 'Berhasil! Anda terdaftar di waitlist Simbo.'",
+  "rca_of_the_issue": "User's 3rd bug report 'scrolling does nothing' on Chrome/Windows was caused by Windows having 'Animation effects' disabled in system settings -> Chrome reports prefers-reduced-motion: reduce -> the previous reduced-motion branch in ScrollyTelling.jsx set wrapper height to 100vh AND hid every non-hero panel with display:none, so the user only saw a static hero and any scroll made no visible difference. Fix: removed the crippling reduced-motion branch entirely; reduced flag now only disables lerp smoothing (lerp=1 = instant snap) while the full 620vh timeline and all panels remain. Verified at 1920x800 with page.emulate_media(reduced_motion='reduce') — full scrollytelling works identically to normal mode."
+}

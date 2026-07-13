@@ -33,20 +33,12 @@ export default function ScrollyTelling() {
 
       mm.add(
         {
-          desktop: "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
-          mobile: "(max-width: 1023px) and (prefers-reduced-motion: no-preference)",
-          reduced: "(prefers-reduced-motion: reduce)",
+          desktop: "(min-width: 1024px)",
+          mobile: "(max-width: 1023px)",
         },
         (ctx) => {
-          const { desktop, reduced } = ctx.conditions;
-
-          if (reduced) {
-            gsap.set(wrapRef.current, { height: "100vh" });
-            gsap.set(".screen-off", { opacity: 0 });
-            gsap.set(".panel:not(.panel-hero)", { display: "none" });
-            gsap.set(".float-sym, .scroll-hint", { display: "none" });
-            return;
-          }
+          const { desktop } = ctx.conditions;
+          const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
           let cleanup;
           try {
@@ -148,26 +140,25 @@ export default function ScrollyTelling() {
           tl.to(".phone-holder", { scale: 0.5, opacity: 0, y: "-6vh", rotateX: 0, duration: 6 }, "E");
           tl.to({}, { duration: 2 });
 
-          // ====== PENGGERAK SCROLL MANUAL (tidak bergantung ScrollTrigger) ======
-          // Membaca posisi wrapper via getBoundingClientRect setiap event scroll,
-          // sehingga bekerja di scroller apa pun (window, div, iframe) tanpa pengukuran basi.
+          // ====== PENGGERAK SCROLL VIA gsap.ticker (rAF loop) ======
+          // Membaca posisi wrapper via getBoundingClientRect SETIAP FRAME,
+          // tanpa bergantung pada event scroll/resize sama sekali —
+          // bekerja di scroller apa pun (window, div, iframe) dan browser apa pun.
           const clamp01 = gsap.utils.clamp(0, 1);
-          const update = () => {
+          const lerp = reduced ? 1 : 0.14;
+          let cur = 0;
+          const tick = () => {
             const wrap = wrapRef.current;
             if (!wrap) return;
             const rect = wrap.getBoundingClientRect();
             const total = rect.height - window.innerHeight;
-            const p = clamp01(total > 0 ? -rect.top / total : 0);
-            gsap.to(tl, { progress: p, duration: 0.5, ease: "power1.out", overwrite: true });
+            const target = clamp01(total > 0 ? -rect.top / total : 0);
+            cur += (target - cur) * lerp;
+            if (Math.abs(target - cur) < 0.0005) cur = target;
+            tl.progress(cur);
           };
-          update();
-          if (document.fonts?.ready) document.fonts.ready.then(update);
-          document.addEventListener("scroll", update, { capture: true, passive: true });
-          window.addEventListener("resize", update);
-          cleanup = () => {
-            document.removeEventListener("scroll", update, { capture: true });
-            window.removeEventListener("resize", update);
-          };
+          gsap.ticker.add(tick);
+          cleanup = () => gsap.ticker.remove(tick);
           } catch (e) {
             console.error("Scrollytelling fallback:", e);
             gsap.set(wrapRef.current, { height: "100vh" });
