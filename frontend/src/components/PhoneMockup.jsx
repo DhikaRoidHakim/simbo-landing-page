@@ -54,31 +54,60 @@ const DashboardScreen = () => (
   </div>
 );
 
+const tenors = ["1", "3", "6", "12"];
+
 const DepositoScreen = () => (
-  <div className="ps-depo absolute inset-0 bg-[#0f172a] p-4 flex flex-col gap-3 opacity-0">
+  <div className="ps-depo absolute inset-0 bg-slate-50 p-4 flex flex-col gap-3 opacity-0">
     <div className="flex items-center gap-2 pt-2">
-      <Vault size={16} className="text-[#ffd700]" />
-      <p className="text-[13px] font-bold text-white font-display">Deposito</p>
+      <div className="w-7 h-7 rounded-lg bg-indigo-50 flex items-center justify-center">
+        <Vault size={14} className="text-[#2b3f87]" />
+      </div>
+      <p className="text-[13px] font-bold text-[#2b3f87] font-display">Deposito</p>
     </div>
-    <div className="rounded-2xl bg-slate-800/80 border border-yellow-500/20 p-4">
-      <p className="text-[9px] text-slate-400">Pokok Deposito</p>
-      <p className="font-mono-num text-lg font-bold text-white mt-1">Rp 50.000.000</p>
-      <div className="flex items-center gap-2 mt-3">
-        <Sprout size={14} className="text-[#00e676]" />
-        <p className="text-[9px] text-[#00e676]">Bunga hingga 6% p.a. · Dijamin LPS</p>
+    <div className="rounded-2xl bg-gradient-to-br from-[#2b3f87] to-[#1d2b5c] p-4 text-white shadow-lg">
+      <div className="flex justify-between items-center">
+        <p className="text-[10px] opacity-80">Pokok Deposito</p>
+        <span className="text-[8px] bg-[#00e676]/20 text-[#69f0ae] px-2 py-0.5 rounded-full font-bold">6% p.a.</span>
+      </div>
+      <p className="font-mono-num text-xl font-bold mt-2">Rp 50.000.000</p>
+      <div className="flex items-center gap-1.5 mt-3 pt-2 border-t border-white/15">
+        <Sprout size={11} className="text-[#00e676]" />
+        <p className="text-[8px] opacity-80">Dijamin Lembaga Penjamin Simpanan (LPS)</p>
       </div>
     </div>
-    <div className="rounded-2xl bg-slate-800/80 p-4 flex-1">
-      <p className="text-[9px] text-slate-400 mb-2">Proyeksi Bunga</p>
-      <div className="flex items-end gap-1 h-20">
-        {[20, 28, 36, 44, 52, 58, 64, 70, 76, 82, 90, 100].map((h, i) => (
-          <div key={i} className="flex-1 rounded-t bg-gradient-to-t from-[#2b3f87] to-[#ffd700]" style={{ height: `${h}%` }} />
+    <div>
+      <p className="text-[10px] font-bold text-slate-700 mb-1.5">Pilih Tenor</p>
+      <div className="flex gap-1.5">
+        {tenors.map((t) => (
+          <div
+            key={t}
+            className={`flex-1 rounded-xl py-1.5 text-center text-[9px] font-bold ${
+              t === "12" ? "bg-[#2b3f87] text-white shadow" : "bg-white text-slate-500 shadow-sm"
+            }`}
+          >
+            {t} bln
+          </div>
         ))}
       </div>
-      <div className="flex justify-between mt-1 text-[7px] text-slate-500">
+    </div>
+    <div className="rounded-2xl bg-white p-3 shadow-sm flex-1">
+      <div className="flex justify-between items-center mb-2">
+        <p className="text-[9px] font-bold text-slate-700">Proyeksi Bunga</p>
+        <p className="font-mono-num text-[9px] font-bold text-emerald-600">+Rp 3.000.000</p>
+      </div>
+      <div className="flex items-end gap-1 h-16">
+        {[20, 28, 36, 44, 52, 58, 64, 70, 76, 82, 90, 100].map((h, i) => (
+          <div key={i} className="flex-1 rounded-t bg-gradient-to-t from-[#2b3f87] to-[#00e676]" style={{ height: `${h}%` }} />
+        ))}
+      </div>
+      <div className="flex justify-between mt-1 text-[7px] text-slate-400">
         <span>1 bln</span>
         <span>12 bln</span>
       </div>
+    </div>
+    <div className="rounded-xl bg-indigo-50 px-3 py-2 flex items-center justify-between">
+      <p className="text-[9px] text-slate-600">Total saat jatuh tempo</p>
+      <p className="font-mono-num text-[10px] font-bold text-[#2b3f87]">Rp 53.000.000</p>
     </div>
   </div>
 );

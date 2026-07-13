@@ -20,7 +20,8 @@ Highly interactive scrollytelling landing page for financial mobile app "Simbo" 
 - Deposito: golden tree grow, auto slider 1→12 bln, return count-up +Rp 3.000.000
 - Mutasi: transaction card river, tags sorting into colored folders
 - CTA: radar pulse, App Store/Google Play buttons (#), floating phone, email waitlist form (toast success/duplicate)
-- Footer with OJK & LPS badges; prefers-reduced-motion fallback; mobile matchMedia adjustments
+- Footer with OJK & LPS badges; reduced-motion handled (full experience, no smoothing); gsap.ticker rAF scroll driver (no ScrollTrigger)
+- Official dove logo image applied everywhere (navbar, footer, phone, CTA); deposito phone screen redesigned to match app's light design language (blue gradient card, tenor chips, projection chart, maturity total)
 
 ## Backlog
 - P1: Unique index on waitlist email (race-safe dedup); store created_at as BSON date
