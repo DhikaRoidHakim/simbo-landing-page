@@ -1,0 +1,26 @@
+{
+  "summary": "Iteration 3 verifies the ScrollTrigger removal + manual scroll driver (document scroll capture listener that drives paused GSAP timeline via getBoundingClientRect). PRIMARY BUG 'when I scroll, nothing happens' is RESOLVED. Timeline progresses correctly on every scroll input at all 3 viewports (1920x800, 1033x768, 390x844). Both instant scrollTo jumps and incremental mouse.wheel scrolls (500px, then +1500px) update panel opacities and count-ups. Reduced-motion fallback collapses wrapper to exactly 100vh (800px) with hero visible, screen lit, and CTA reachable ~683px below wrapper. Waitlist regression still passes with success toast 'Berhasil! Anda terdaftar di waitlist Simbo.' No console errors and no pageerrors during load or scroll on any viewport.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_waitlist.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "ScrollyTelling.jsx line 164: document 'scroll' listener uses {capture:true, passive:true}. Capture-phase scroll listeners fire for scroll events on any element (including nested overflow containers) which is exactly what makes this driver robust — good choice. However there is no listener for the initial layout/font load: if fonts arrive late and reflow the page, wrapper offsetTop can shift after mount but no additional update() runs. Consider a ResizeObserver on document.body or a fonts.ready.then(update) to cover this edge case.",
+    "ScrollyTelling.jsx: manual driver uses gsap.to(tl, {progress:p, duration:0.5, ease:'power1.out', overwrite:true}) for smoothing. This is elegant but if the user scrolls very fast the 0.5s smoothing can visually lag — currently OK because the timeline still catches up, but consider snapping duration proportional to |newProgress - currentProgress|.",
+    "ScrollyTelling.jsx line 46 (unchanged from iter2): reduced-motion branch hides feature panels with display:none — screen-reader / reduced-motion users never see FITUR 01/02/03 content. Consider showing static stacked panels instead of hiding them entirely.",
+    "ScrollyTelling.jsx: wrapper height is a fixed 620vh across all viewports. At 1920x800 that is 4960px, at 1920x1440 it would be 8928px. Long scroll on tall viewports remains a concern.",
+    "ScrollyTelling.jsx: try/catch fallback around timeline creation (lines 52/170) collapses wrapper to 100vh on any error — this is a good defensive net but it silently swallows the exception. Consider console.error(e) so future regressions are easier to diagnose."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped per instructions)", "frontend": "100%"},
+  "test_credentials": "None (public landing page)",
+  "seed_data_creation": "1 waitlist email inserted during regression: testagent_iter3_<ts>@example.com",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Manual scroll driver architecture: paused gsap.timeline() driven by document 'scroll' listener {capture:true,passive:true} that computes p = clamp01(-rect.top / (rect.height - winH)) and calls gsap.to(tl,{progress:p, duration:0.5}). Wait ~1800ms after each scroll before asserting opacities. Verified opacity map (all viewports): F=0 → screen_off=1, panel_hero=1; F=0.10 → screen_off=0 (phone lit); F=0.25 → panel_balance=1, balance='Rp 100.000.000'; F=0.50 → panel_depo=1, bg_dark=1, depo_month='12'; F=0.75 → panel_muta=1. Reduced-motion sets wrapper to exact 100vh (matches winH). Waitlist toast text is exact string 'Berhasil! Anda terdaftar di waitlist Simbo.'",
+  "rca_of_the_issue": "User's repeated bug 'when I scroll, nothing happens' was caused by ScrollTrigger plugin failing to initialise reliably in preview environment (likely due to iframe scroll container / kubernetes ingress buffering / CSS overflow ancestors). Fix in iteration 3: (a) plugin removed entirely, (b) timeline set to paused:true, (c) manual driver reads wrapper.getBoundingClientRect() on every capture-phase scroll event on document and interpolates timeline.progress with gsap.to smoothing. This works regardless of which element actually scrolls because capture-phase catches scrolls on document, window, or any nested scroller. Verified: at all 3 viewports and via both instant scrollTo jumps AND incremental mouse.wheel deltas, opacities update as expected and count-ups animate."
+}

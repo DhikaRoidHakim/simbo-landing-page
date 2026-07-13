@@ -14,7 +14,7 @@
     --simbo-dark: #0f172a;
 }
 
-html, body {
+body {
     overflow-x: clip;
 }
 

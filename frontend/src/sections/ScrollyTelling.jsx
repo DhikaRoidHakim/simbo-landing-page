@@ -1,6 +1,5 @@
 import { useRef } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { PhoneMockup } from "@/components/PhoneMockup";
 import { GrowthChart, PieDonut } from "@/components/GrowthChart";
@@ -8,7 +7,7 @@ import { GoldenTree } from "@/components/GoldenTree";
 import { MutasiStream, MutasiFolders } from "@/components/MutasiStream";
 import { ChevronDown, Wallet, Vault, ReceiptText } from "lucide-react";
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+gsap.registerPlugin(useGSAP);
 
 const symbols = [
   { t: "Rp", x: "8%", y: "18%", tx: "38vw", ty: "26vh", c: "#00e676" },
@@ -49,9 +48,13 @@ export default function ScrollyTelling() {
             return;
           }
 
+          let cleanup;
+          try {
           const chartPath = stageRef.current.querySelector(".chart-path");
-          const len = chartPath.getTotalLength();
-          gsap.set(chartPath, { strokeDasharray: len, strokeDashoffset: len });
+          if (chartPath) {
+            const len = chartPath.getTotalLength();
+            gsap.set(chartPath, { strokeDasharray: len, strokeDashoffset: len });
+          }
           gsap.set(".chart-area", { opacity: 0 });
           gsap.set(".chart-dot", { scale: 0, transformOrigin: "center" });
           gsap.set(".panel:not(.panel-hero)", { opacity: 0 });
@@ -64,15 +67,7 @@ export default function ScrollyTelling() {
           gsap.from(".hero-line", { y: 60, opacity: 0, stagger: 0.12, duration: 1, ease: "power3.out", delay: 0.2 });
           gsap.from(".phone-holder", { y: 80, opacity: 0, duration: 1.2, ease: "power3.out" });
 
-          const tl = gsap.timeline({
-            defaults: { ease: "none" },
-            scrollTrigger: {
-              trigger: wrapRef.current,
-              start: "top top",
-              end: "bottom bottom",
-              scrub: 1,
-            },
-          });
+          const tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
 
           // ============ SEGMEN A: layar menyala + simbol tergravitasi ============
           tl.addLabel("A", 0);
@@ -89,7 +84,7 @@ export default function ScrollyTelling() {
           tl.addLabel("B", 13);
           tl.to(".phone-holder", { x: desktop ? "-26vw" : 0, rotateY: desktop ? 18 : 8, rotateZ: -4, scale: desktop ? 1 : 0.72, duration: 8 }, "B");
           tl.to(".panel-balance", { opacity: 1, y: 0, duration: 6 }, "B+=4");
-          tl.to(chartPath, { strokeDashoffset: 0, duration: 12 }, "B+=5");
+          tl.to(".chart-path", { strokeDashoffset: 0, duration: 12 }, "B+=5");
           tl.to(".chart-area", { opacity: 1, duration: 8 }, "B+=9");
           tl.to(".chart-dot", { scale: 1, duration: 3 }, "B+=15");
           tl.to(".pie-seg", { strokeDashoffset: 96, duration: 10 }, "B+=6");
@@ -152,6 +147,34 @@ export default function ScrollyTelling() {
           tl.to(".muta-col", { opacity: 0, duration: 3 }, "E");
           tl.to(".phone-holder", { scale: 0.5, opacity: 0, y: "-6vh", rotateX: 0, duration: 6 }, "E");
           tl.to({}, { duration: 2 });
+
+          // ====== PENGGERAK SCROLL MANUAL (tidak bergantung ScrollTrigger) ======
+          // Membaca posisi wrapper via getBoundingClientRect setiap event scroll,
+          // sehingga bekerja di scroller apa pun (window, div, iframe) tanpa pengukuran basi.
+          const clamp01 = gsap.utils.clamp(0, 1);
+          const update = () => {
+            const wrap = wrapRef.current;
+            if (!wrap) return;
+            const rect = wrap.getBoundingClientRect();
+            const total = rect.height - window.innerHeight;
+            const p = clamp01(total > 0 ? -rect.top / total : 0);
+            gsap.to(tl, { progress: p, duration: 0.5, ease: "power1.out", overwrite: true });
+          };
+          update();
+          document.addEventListener("scroll", update, { capture: true, passive: true });
+          window.addEventListener("resize", update);
+          cleanup = () => {
+            document.removeEventListener("scroll", update, { capture: true });
+            window.removeEventListener("resize", update);
+          };
+          } catch (e) {
+            gsap.set(wrapRef.current, { height: "100vh" });
+            gsap.set(".screen-off", { opacity: 0 });
+            gsap.set(".panel:not(.panel-hero)", { display: "none" });
+            gsap.set(".float-sym, .scroll-hint", { display: "none" });
+            return;
+          }
+          return cleanup;
         }
       );
     },
