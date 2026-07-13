@@ -161,6 +161,7 @@ export default function ScrollyTelling() {
             gsap.to(tl, { progress: p, duration: 0.5, ease: "power1.out", overwrite: true });
           };
           update();
+          if (document.fonts?.ready) document.fonts.ready.then(update);
           document.addEventListener("scroll", update, { capture: true, passive: true });
           window.addEventListener("resize", update);
           cleanup = () => {
@@ -168,6 +169,7 @@ export default function ScrollyTelling() {
             window.removeEventListener("resize", update);
           };
           } catch (e) {
+            console.error("Scrollytelling fallback:", e);
             gsap.set(wrapRef.current, { height: "100vh" });
             gsap.set(".screen-off", { opacity: 0 });
             gsap.set(".panel:not(.panel-hero)", { display: "none" });
