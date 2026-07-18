@@ -4,8 +4,8 @@ FROM node:20-alpine AS build
 
 WORKDIR /app
 
-COPY package.json yarn.lock ./
-RUN yarn install --frozen-lockfile --network-timeout 600000
+COPY package.json ./
+RUN yarn install --network-timeout 600000
 
 COPY . .
 
